@@ -1,37 +1,36 @@
-def build_lps(p):
-    lps = [0] * len(p)
-    k = 0
-    for i in range(1, len(p)):
-        while k > 0 and p[k] != p[i]:
-            k = lps[k - 1]
-        if p[k] == p[i]:
-            k += 1
-        lps[i] = k 
-    return lps 
-def kmp(t, p, k, lps, lp):
-    for c in t:
-        while k[-1] > 0 and c != p[k[-1]]:
-            k[-1] = lps[k[-1] - 1]
-        if c == p[k[-1]]:
-            k[-1] += 1
-        if k[-1] == lp:
-            return True 
-    return False
-t = input()
-p = input()
-lps = build_lps(p)
-lp = len(p)
-k = [0]
-res = None 
-needed = (len(t) - 1) + lp 
-limit = (needed + len(t) + 1) // len(t)
-n = 1
-while True:
-    res = kmp(t, p, k, lps, lp)
-    if res:
-        print(n)
-        break
-    elif n == limit:
-        print(-1)
-        break 
-    n += 1
+from collections import deque
+def bfs(grid, m, n):
+    q = deque()
+    cnt = 0 
+    for v in range(m*n):
+        if grid[v] == 2:
+            q.append(v)
+    while q:
+        crushed = False 
+        for _ in range(len(q)):
+            node = q.popleft()
+            r = node // n 
+            c = node % n 
+            v = r*n + c 
+            adj = []
+            if r - 1 >= 0:
+                adj.append(v - n)
+            if r + 1 < m:
+                adj.append(v + m)
+            if c - 1 >= 0:
+                adj.append(v - 1)
+            if c + 1 < n:
+                adj.append(v + 1)
+            for a in adj:
+                if grid[a] == 1:
+                    crushed = True 
+                    grid[a] = 2 
+                    q.append(a)
+        if crushed:
+            cnt += 1
+    return cnt if 1 not in grid else -1 
+m, n = map(int, input().split())
+grid = []
+for i in range(m):
+    grid += list(map(int, input().split()))
+print(bfs(grid, m, n))

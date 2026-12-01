@@ -1,28 +1,23 @@
-def build_lps(p):
-    lps = [0] * len(p)
-    k = 0
-    for i in range(1, len(p)):
-        while k > 0 and p[i] != p[k]:
-            k = lps[k - 1]
-        if p[i] == p[k]:
-            k += 1
-        lps[i] = k 
-    return lps 
-def kmp(t, p):
-    lps = build_lps(p)
-    res = []
-    k = 0 
-    for i, c in enumerate(t):
-        while k > 0 and c != p[k]:
-            k = lps[k - 1]
-        if c == p[k]:
-            k += 1
-        if k == len(p):
-            res.append(i - k + 1)
-            k = lps[k - 1]
-    return res
-t = input()
-p = input()
-res = kmp(t, p)
-print(len(res))
-print(' '.join(str(i  + 1) for i in res))
+from collections import deque
+def bfs(adj, s, f, n):
+    visited = [False for _ in range(n)]
+    visited[s - 1] = True 
+    q = deque([s - 1])
+    while q:
+        node = q.popleft()
+        for v in adj[node]:
+            if not visited[v]:
+                visited[v] = True 
+                if v == f - 1:
+                    print("YES")
+                    return 
+                q.append(v)
+    print("NO")
+n, m = map(int, input().split())
+adj = [[] for _ in range(n)]
+for i in range(m):
+    v, e = map(int, input().split())
+    adj[v - 1].append(e - 1)
+    adj[e - 1].append(v - 1)
+s, f = map(int, input().split())
+bfs(adj, s, f, n)
