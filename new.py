@@ -1,21 +1,23 @@
-def build_lps(p, lim, lp):
-    lps = [0] * lp
-    k = 0
-    ans = 0
-    for i in range(1, 2*lim):
-        while k > 0 and p[i] != p[k]:
-            k = lps[k - 1]
-        if p[i] == p[k]:
-            k += 1
-        lps[i] = k 
-        if i % 2 != 0:
-            L = (i + 1) // 2
-            d = 2*L - lps[i]
-            if L % d == 0:
-                ans += 1
-    return ans 
-t = input()
-n = len(t)
-lim = (n - 1) // 2
-lps = build_lps(t, lim, n)
-print(lps)
+from collections import deque 
+def bfs(adj, s, f, n):
+    q = deque([s - 1])
+    visited = [False for _ in range(n)]
+    visited[s - 1] = True 
+    while q:
+        node = q.popleft()
+        for v in adj[node]:
+            if not visited[v]:
+                visited[v] = True 
+                if v == f - 1:
+                    print("YES")
+                    return 
+                q.append(v)
+    print("NO")
+n, m = map(int, input().split())
+adj = [[] for _ in range(n)]
+for _ in range(m):
+    v, e = map(int, input().split())
+    adj[v - 1].append(e - 1)
+    adj[e - 1].append(v - 1)
+s, f = map(int, input().split())
+bfs(adj, s, f, n)
